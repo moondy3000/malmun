@@ -1,5 +1,6 @@
 @font-face{font-family:"Malmun Round";src:url(fonts/malmun-regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Malmun Round";src:url(fonts/malmun-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Malmun Kana";src:url(fonts/malmun-kana.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+3000-30FF,U+4E00-9FFF,U+FF01-FF5E}
 :root{
   --ink:#1E1B39; --paper:#fff; --line:#D5D9E6;
   --a0:#3B2F63; --a1:#74397B; --a2:#B23A5E; --a3:#F2875F; --a4:#F9B950; --a5:#F6E08A; --a6:#AFE0CB; --a7:#86CBEE;
@@ -218,3 +219,21 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 .dend{display:flex;gap:10px;margin-top:16px}.dend .btn{flex:1;padding:0 12px}
 .del{color:#A61F35;font-weight:700;min-height:44px;padding:0 6px;text-decoration:underline;text-underline-offset:4px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
+
+/* 배우는 말 고르기 */
+.lang{display:flex;flex:none;border:2px solid var(--ink);border-radius:22px;padding:2px;gap:2px}
+.lang button{min-height:40px;padding:0 13px;border-radius:19px;font-size:15px;font-weight:700}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lv.two{grid-template-columns:1fr 1fr}.lv.two label{justify-content:center}.lv.two label span{font-size:inherit!important;font-weight:inherit!important;color:inherit!important}
+.lvd{display:grid;gap:18px;margin-top:16px}dialog .lv label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+i.ln{font-style:normal}.me span span{white-space:nowrap}
+@media(max-width:400px){i.ln{display:none}.top{gap:8px;padding-left:12px;padding-right:8px}.lang button{padding:0 9px;font-size:14px}}
+/* 일본어 글자 */
+[data-l=ja]{--en:"Malmun Kana","Malmun Round","Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif}
+rt{font-size:.42em;font-weight:700;letter-spacing:0;user-select:none}ruby{ruby-align:center}
+[data-l=ja] .line-en,[data-l=ja] .read-en{line-height:1.55;letter-spacing:.01em}
+.opts.few1{--c:min(56vw,calc(100dvh - 520px),260px);grid-template-columns:var(--c)}.opts.few2{--c:min(calc((100vw - 60px)/2),220px);grid-template-columns:repeat(2,var(--c))}
+[data-l=ja] .stage>.pic1:not(.tx,.sm):has(+.line-en){width:min(100%,calc(100dvh - 325px),540px)}[data-l=ja] .pic1.tx{width:min(100%,calc(100dvh - 455px),500px)}
+@media(max-width:639px){[data-l=ja] .play .pic1{width:calc(100dvh - 728px);min-width:110px;max-width:240px}[data-l=ja] .play .tile{font-size:15px;min-height:42px;padding:2px 9px}[data-l=ja] .play .line-en{font-size:19px}[data-l=ja] .play{gap:7px}}
+[data-l=ja] .few1 .opt:has(.cap) svg,[data-l=ja] .few2 .opt:has(.cap) svg{border-radius:18px;margin-top:10px}
+.lvd .lv input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
