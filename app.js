@@ -7,7 +7,7 @@ let S = { profiles: [], cur: null, text: false, slow: false };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 저장이 막힌 브라우저에서는 이번 접속 동안만 기억한다 */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const P = () => S.profiles.find(p => p.id === S.cur) || S.profiles[0];
-const LANGS = { en: '영어', ja: '일본어' }, langOf = p => p && p.lang === 'ja' ? 'ja' : 'en';
+const LANGS = window.CONTENT_JA ? { en: '영어', ja: '일본어' } : { en: '영어' }, MANY = Object.keys(LANGS).length > 1, langOf = p => p && LANGS[p.lang] ? p.lang : 'en';   // content-ja.js 를 빼면 영어만 나온다
 const LN = langOf(P()), JA = LN === 'ja', LNAME = LANGS[LN];
 const rec = (p, l = LN) => l === 'ja' ? p.ja : p.start == null ? null : p;
 document.documentElement.dataset.l = LN;
@@ -117,7 +117,7 @@ function home() {
     }).join('');
     return `<section class="g${a.n}"><ul class="band"><li class="row head"><div class="rule"><i></i><b>${a.n}<small>살</small></b></div><div class="txt"><h2>${a.ko}</h2><p>${a.note}</p></div></li>${rows}</ul></section>`;
   }).join('');
-  app.innerHTML = `<header class="top"><button class="me" id="who" aria-label="배우는 사람 바꾸기. 지금 ${esc(p.name)}">${SCENE.face(p.face)}<span><b>${esc(p.name)}</b><span><i class="ln">${LNAME} </i>나이 ${ageText(n)}</span></span></button><span class="sp"></span><div class="lang" role="group" aria-label="배우는 말">${Object.entries(LANGS).map(([k, v]) => `<button data-l="${k}" aria-pressed="${k === LN}">${v}</button>`).join('')}</div><button class="round" id="set" aria-label="설정">${ico('gear')}</button></header>
+  app.innerHTML = `<header class="top"><button class="me" id="who" aria-label="배우는 사람 바꾸기. 지금 ${esc(p.name)}">${SCENE.face(p.face)}<span><b>${esc(p.name)}</b><span><i class="ln">${LNAME} </i>나이 ${ageText(n)}</span></span></button><span class="sp"></span>${MANY ? `<div class="lang" role="group" aria-label="배우는 말">${Object.entries(LANGS).map(([k, v]) => `<button data-l="${k}" aria-pressed="${k === LN}">${v}</button>`).join('')}</div>` : ''}<button class="round" id="set" aria-label="설정">${ico('gear')}</button></header>
   <div class="home"><div class="chart">${bands}</div>
   <aside class="today" aria-label="오늘 할 일"><div class="big">${draw(unitPic(nx || UNITS[UNITS.length - 1]))}</div><p>${nx ? `${nx.ko}<small>${AGES[nx.age].n}살 · ${AGES[nx.age].ko}</small>` : '여덟 살까지 다 자랐습니다<small>마음에 드는 수업을 다시 골라도 됩니다</small>'}</p>
   ${nx ? `<button class="btn" id="go">${n ? '이어서 배우기' : '첫 수업 시작'}</button>` : ''}${d ? `<button class="btn line" id="rev">${ico('again')}복습 ${Math.min(d, 12)}</button>` : ''}</aside></div>`;
@@ -167,7 +167,7 @@ function welcome() {
   app.innerHTML = `<div class="start"><div class="art">${art}</div><form class="pick"><div><h1>${first ? '새로운 말을, 모국어처럼' : '가족을 추가합니다'}</h1><p>${first ? '아기가 말을 배우는 순서 그대로 갑니다. 먼저 듣고, 그다음 말하고, 글자는 맨 나중에 만납니다. 수업 안에는 한국어 풀이가 없습니다.' : '진도와 복습은 사람마다 따로 저장됩니다.'}</p></div>
   <div><label class="f" for="nm">이름</label><input type="text" id="nm" maxlength="10" autocomplete="off" placeholder="예: 엄마, 지우" required></div>
   <fieldset><legend>얼굴</legend><div class="faces">${faces.map(f => `<label><input type="radio" name="face" value="${f}" aria-label="${{ mia: '여자아이', leo: '남자아이', mom: '엄마', dad: '아빠', grandma: '할머니', grandpa: '할아버지', baby: '아기' }[f]}" ${f === def ? 'checked' : ''}>${SCENE.face(f)}</label>`).join('')}</div></fieldset>
-  <fieldset><legend>무엇을 배울까요?</legend><div class="lv two">${Object.entries(LANGS).map(([k, v]) => `<label><input type="radio" name="ln" value="${k}" ${k === LN ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div></fieldset>
+  ${MANY ? `<fieldset><legend>무엇을 배울까요?</legend><div class="lv two">${Object.entries(LANGS).map(([k, v]) => `<label><input type="radio" name="ln" value="${k}" ${k === LN ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div></fieldset>` : ''}
   <fieldset><legend>어디서 시작할까요?</legend><div class="lv">${levels(LN)}</div></fieldset>
   <div class="dend" style="margin:0">${first ? '' : '<button type="button" class="btn line" id="bk">돌아가기</button>'}<button class="btn">시작하기</button></div></form></div>`;
   scrollTo(0, 0);
@@ -175,7 +175,7 @@ function welcome() {
   $('form').onsubmit = e => {
     e.preventDefault(); const f = new FormData(e.target), name = $('#nm').value.trim(); if (!name) { $('#nm').value = ''; $('#nm').reportValidity(); return; }
     const ink = INK.find(c => !S.profiles.some(p => p.ink === c)) || INK[0], id = 'p' + Date.now().toString(36);
-    const p = { id, name, face: f.get('face'), ink, seen: {}, lang: f.get('ln') }; begin(p, p.lang, +f.get('lv'));
+    const p = { id, name, face: f.get('face'), ink, seen: {}, lang: f.get('ln') || LN }; begin(p, p.lang, +f.get('lv'));
     S.profiles.push(p); S.cur = id; if (p.lang !== LN) return reopen(); save(); home();
   };
 }
@@ -482,6 +482,7 @@ function finish() {
 }
 
 document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); if (L && L.rec) L.rec(); } });
+if (!MANY) for (const p of S.profiles) if (p.start == null) Object.assign(p, fresh(p.ja ? p.ja.start : 0));   // 일본어만 배우던 사람도 같은 나이에서 영어를 시작한다
 home();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (location.hash === '#test') window.__app = { plan, get L() { return L; }, step, lesson, review, home, S, finish };
