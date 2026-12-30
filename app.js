@@ -57,8 +57,9 @@ function mark(p, item, ok) {
 const au = new Audio(); au.preload = 'auto';
 const web = location.protocol.startsWith('http'), blobs = new Map();
 let tk = 0, flip = 0, release = null;
-const url = (t, v) => `audio/${JA ? 'ja/' : ''}${slug(t)}.${v}.mp3`;
+const url = (t, v) => `audio/${JA ? 'ja2/' : ''}${slug(t)}.${v}.mp3`;
 const single = new Set(); for (const [a] of PLAY.who) for (const [b] of PLAY.doing) for (const [c] of PLAY.where) single.add(playLine(a, b, c));
+const solo = t => single.has(t) || !!(C.oneVoice && C.oneVoice(t));
 async function src(u) {
   if (!web) return u;
   if (blobs.has(u)) return blobs.get(u);
@@ -67,13 +68,13 @@ async function src(u) {
   if (blobs.size > 90) { const k = blobs.keys().next().value; URL.revokeObjectURL(blobs.get(k)); blobs.delete(k); }
   return b;
 }
-const preload = t => { if (web && t) for (const v of JA || single.has(t) ? ['a'] : ['a', 'b']) src(url(t, v)).catch(() => {}); };
+const preload = t => { if (web && t) for (const v of solo(t) ? ['a'] : ['a', 'b']) src(url(t, v)).catch(() => {}); };
 function hush() { tk++; au.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); if (release) { release(false); release = null; } speaking(false); }
 function speaking(on) { const b = $('.say:not(.mic)'); if (b) b.classList.toggle('on', on); }
 /* 문장 하나를 끝까지 들려준다. 다른 소리가 끼어들면 false */
 async function speak(t, o = {}) {
   hush(); const me = tk;
-  const v = JA || single.has(t) ? 'a' : o.v || (flip++ % 2 ? 'b' : 'a');
+  const v = solo(t) ? 'a' : o.v || (flip++ % 2 ? 'b' : 'a');
   speaking(true);
   let ok;
   try {
@@ -155,6 +156,7 @@ function settings() {
   <label class="set"><span>글자 항상 보이기<small>꺼 두면 5살 단계부터 글자가 나옵니다</small></span><input type="checkbox" role="switch" id="tx" ${S.text ? 'checked' : ''}></label>
   <label class="set"><span>천천히 들려주기<small>수업 중에도 바꿀 수 있습니다</small></span><input type="checkbox" role="switch" id="sl" ${S.slow ? 'checked' : ''}></label>
   <div class="set"><span>${esc(p.name)}의 기록<small>${Object.keys(LANGS).filter(l => rec(p, l)).map(l => `${LANGS[l]} 수업 ${Object.keys(rec(p, l).done).length}개`).join(', ')}를 마쳤습니다</small></span><button class="del" id="rm">지우기</button></div>
+  <p class="cred">음성: 영어 Kokoro${MANY ? ' · 일본어 VOICEVOX Nemo' : ''}</p>
   <div class="dend"><button class="btn" id="cl">닫기</button></div>`);
   $('#tx', d).onchange = e => { S.text = e.target.checked; save(); }; $('#sl', d).onchange = e => { S.slow = e.target.checked; save(); };
   $('#cl', d).onclick = () => d.close();

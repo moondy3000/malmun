@@ -1,5 +1,6 @@
 @font-face{font-family:"Malmun Round";src:url(fonts/malmun-regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Malmun Round";src:url(fonts/malmun-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Malmun Kana";src:url(fonts/malmun-kana.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+3000-30FF,U+4E00-9FFF,U+FF01-FF5E}
 :root{
   --ink:#1E1B39; --paper:#fff; --line:#D5D9E6;
   --a0:#3B2F63; --a1:#74397B; --a2:#B23A5E; --a3:#F2875F; --a4:#F9B950; --a5:#F6E08A; --a6:#AFE0CB; --a7:#86CBEE;
@@ -236,3 +237,4 @@ rt{font-size:.42em;font-weight:700;letter-spacing:0;user-select:none}ruby{ruby-a
 @media(max-width:639px){[data-l=ja] .play .pic1{width:calc(100dvh - 728px);min-width:110px;max-width:240px}[data-l=ja] .play .tile{font-size:15px;min-height:42px;padding:2px 9px}[data-l=ja] .play .line-en{font-size:19px}[data-l=ja] .play{gap:7px}}
 [data-l=ja] .few1 .opt:has(.cap) svg,[data-l=ja] .few2 .opt:has(.cap) svg{border-radius:18px;margin-top:10px}
 .lvd .lv input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.cred{margin:14px 0 0;font-size:13px;color:var(--ink);opacity:.75}
